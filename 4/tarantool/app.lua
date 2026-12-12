@@ -2,10 +2,7 @@ local fiber = require('fiber')
 local http = require('http.client')
 local server = require('http.server').new('0.0.0.0', 8080)
 
-box.cfg({
-    memtx_dir = '/var/lib/tarantool',
-    wal_dir = '/var/lib/tarantool',
-})
+box.cfg({})
 
 -- создаем таблицу для хранения страницы
 local cache = box.schema.space.create('cache', {if_not_exists = true})
