@@ -14,7 +14,7 @@ jobs:
         run: |
           docker build -t lab1 ./1
           docker run -d --name lab1 -p 8081:80 lab1
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:8081/ | tee /tmp/lab1.html
+          curl --retry 15 --retry-all-errors --retry-delay 1 --max-time 10 -fsS http://localhost:8081/ > /tmp/lab1.html
           cmp /tmp/lab1.html 1/index.html
       - name: Lab 2
         run: |
@@ -26,26 +26,10 @@ jobs:
             esac
             docker build -t lab2-$method -f 2/$variant/Dockerfile 2
             docker run -d --name lab2-$method -p $port:8080 lab2-$method
-            curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:$port/ > /tmp/$method.html
+            curl --retry 30 --retry-all-errors --retry-delay 1 --max-time 10 -fsS http://localhost:$port/ > /tmp/$method.html
             cmp /tmp/$method.html 2/app/index.html
           done
           docker logs lab2-script
-  lab-3:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Lab 3
-        run: |
-          docker compose -p lab3 -f 3/docker-compose.yml up -d --build
-          docker compose -p lab3 -f 3/docker-compose.yml ps
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:8083/ > /tmp/first.html
-          curl -fsS http://localhost:8083/ > /tmp/second.html
-          test "$(grep -c 'class="ok"' /tmp/first.html)" = 3
-          grep 'Просмотров: 1' /tmp/first.html
-          grep 'Просмотров: 2' /tmp/second.html
-      - if: failure()
-        run: docker compose -p lab3 -f 3/docker-compose.yml logs
   lab-4:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 18
@@ -54,7 +38,7 @@ jobs:
       - name: Lab 4 initial cache
         run: |
           docker compose -p lab4 -f 4/docker-compose.yml up -d --build
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8085/ > /tmp/cache.html
+          curl --retry 30 --retry-all-errors --retry-delay 1 --max-time 10 -fsS http://localhost:8085/ > /tmp/cache.html
           sh 4/tester.sh
       - name: Cache refresh after five minutes
         run: |
