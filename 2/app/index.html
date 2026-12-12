@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Угадай число</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #eef2f7; color: #1c283a; padding: 40px 16px; }
+        main { max-width: 440px; margin: auto; background: white; padding: 28px; border-radius: 12px; }
+        input, button { font: inherit; padding: 10px; margin: 4px 0; }
+        input { width: 95px; }
+        button { background: #265db0; color: white; border: 0; border-radius: 5px; cursor: pointer; }
+        #message { min-height: 24px; }
+    </style>
+</head>
+<body>
+    <main>
+        <small>Лабораторная работа №2</small>
+        <h1>Угадай число</h1>
+        <p>Компьютер загадал число от 1 до 100. Попробуй его угадать.</p>
+        <form id="game">
+            <label for="guess">Число:</label>
+            <input id="guess" type="number" min="1" max="100" required>
+            <button type="submit">Проверить</button>
+        </form>
+        <p id="message" aria-live="polite"></p>
+        <p>Попыток: <span id="attempts">0</span></p>
+        <button id="restart">Начать заново</button>
+    </main>
+    <script>
+        let secret = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        const guess = document.getElementById('guess');
+        const message = document.getElementById('message');
+        const counter = document.getElementById('attempts');
+
+        // проверяем введенное число
+        document.getElementById('game').onsubmit = function (event) {
+            event.preventDefault();
+            attempts++;
+            counter.textContent = attempts;
+            const number = Number(guess.value);
+
+            if (number === secret) {
+                message.textContent = 'Правильно! Число угадано.';
+                guess.disabled = true;
+                this.querySelector('button').disabled = true;
+            } else {
+                message.textContent = number < secret ? 'Загаданное число больше.' : 'Загаданное число меньше.';
+                guess.select();
+            }
+        };
+
+        // загадываем новое число
+        document.getElementById('restart').onclick = function () {
+            secret = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            counter.textContent = attempts;
+            message.textContent = '';
+            guess.value = '';
+            guess.disabled = false;
+            document.querySelector('#game button').disabled = false;
+            guess.focus();
+        };
+    </script>
+</body>
+</html>
